@@ -16,12 +16,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
@@ -30,16 +30,29 @@ jobs:
           pip install pyinstaller
 
       - name: Build with PyInstaller
-        run: pyinstaller --clean --noconfirm --onefile --windowed --name YouTubeDownloaderPro --icon icon.ico --collect-all customtkinter --collect-all yt_dlp --add-data "src;src" --add-data "icon.ico;." --add-binary "bin/ffmpeg.exe;bin" --add-binary "bin/ffprobe.exe;bin" main.py
+        run: pyinstaller --clean --noconfirm --onefile --windowed --name Convertisseur-YouTube --icon icon.ico --collect-all customtkinter --collect-all yt_dlp --add-data "src;src" --add-data "icon.ico;." --add-binary "bin/ffmpeg.exe;bin" --add-binary "bin/ffprobe.exe;bin" main.py
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YouTubeDownloaderPro-Windows
-          path: dist/YouTubeDownloaderPro.exe
+          name: Convertisseur-YouTube-Windows
+          path: dist/Convertisseur-YouTube.exe
+
+      - name: Publish latest Windows download
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest
+          name: Convertisseur YouTube — latest
+          body: Build Windows automatique de la branche main. Le lien direct ci-dessous est mis à jour à chaque publication.
+          prerelease: true
+          draft: false
+          generate_release_notes: false
+          overwrite_files: true
+          files: dist/Convertisseur-YouTube.exe
 
       - name: Attach executable to GitHub Release
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          files: dist/YouTubeDownloaderPro.exe
+          files: dist/Convertisseur-YouTube.exe

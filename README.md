@@ -1,33 +1,57 @@
-# YouTube Downloader Pro
+# Convertisseur YouTube
 
-A desktop application for downloading videos and playlists as MP3 audio or MP4 video.
+Une petite application Windows pour enregistrer une vidéo ou une playlist en MP3 ou MP4.
 
-## The easiest option: download the application
+## Télécharger pour Windows
 
-Open the repository's **Releases** page and download `YouTubeDownloaderPro.exe`. The executable includes Python, the required dependencies, the application images, and FFmpeg, so Python does not need to be installed on your computer.
+[**Télécharger Convertisseur YouTube**](https://github.com/Corentin-Berth/convert-ytb/releases/download/latest/Convertisseur-YouTube.exe)
 
-If no release is available yet, the repository owner must publish one. The GitHub Actions workflow automatically attaches the executable to each release. Builds from the main branch are also available as downloadable artifacts in the **Actions** tab.
+Le fichier s’ouvre directement, sans Python ni installation. Il inclut les outils nécessaires aux conversions. Choisissez un dossier de destination au lancement du téléchargement.
 
-## Run the downloaded source code
+Le lien pointe vers le dernier build de `main` et est actualisé automatiquement après chaque mise à jour publiée sur GitHub. Le fichier est actuellement distribué sans signature éditeur ; Windows peut donc afficher son avertissement habituel pour une application téléchargée sur Internet.
 
-1. Install Python 3.10 or newer.
-2. Download the repository using **Code → Download ZIP**, then extract the ZIP file.
-3. Open the extracted project folder.
-4. Double-click **`dev-run.bat`** to start the application. This is the first file to run when using the source code. It creates an isolated Python environment and installs the required dependencies automatically the first time.
+## Utiliser le code source
 
-You can also install the dependencies and start the application manually:
+Sur Windows, installez Python 3.10 ou plus récent, téléchargez le dépôt avec **Code → Download ZIP**, puis double-cliquez sur **`dev-run.bat`**. Le script crée un environnement isolé et installe les dépendances au premier lancement.
+
+Ou lancez manuellement :
 
 ```powershell
 py -m pip install -r requirements.txt
 py main.py
 ```
 
-FFmpeg is included in `bin/` for audio conversion and video processing. Download history is saved in the current user's application data folder.
+L’historique reste sur l’ordinateur, dans le dossier de données de l’utilisateur Windows.
 
-## Build the Windows application
+## Construire l’application
 
-Run **`Launch-me.bat`** on a Windows computer with Python installed. It installs the build tools, creates `dist/YouTubeDownloaderPro.exe` with the custom application icon and FFmpeg included, and adds a shortcut to the Desktop. Temporary build files are stored outside OneDrive to avoid file locks during PyInstaller cleanup.
+Lancez **`Launch-me.bat`** sur Windows avec Python installé. Il construit `dist/Convertisseur-YouTube.exe` avec l’icône et FFmpeg, puis crée un raccourci sur le Bureau. Les builds automatiques et les versions publiées sont disponibles dans les onglets **Actions** et **Releases** du dépôt.
 
-`dev-run.bat` starts the source code; `Launch-me.bat` builds the standalone executable. Most users should download the executable from **Releases** instead of building it themselves. The GitHub Actions workflow builds an executable whenever changes are pushed to `main`, can also be started manually from **Actions**, and attaches the `.exe` to releases. The build includes the images, application icon, and FFmpeg.
+Les téléchargements doivent respecter les conditions d’utilisation des plateformes concernées et les lois applicables sur le droit d’auteur.
 
-Please ensure that your downloads comply with the terms of service of the relevant platforms and applicable copyright laws.
+---
+
+# YouTube Converter
+
+A small Windows app for saving a video or playlist as an MP3 or MP4.
+
+## Download for Windows
+
+[**Download YouTube Converter**](https://github.com/Corentin-Berth/convert-ytb/releases/download/latest/Convertisseur-YouTube.exe)
+
+Open the downloaded file directly. Python and a separate install are not required; the app includes the tools used for conversion. Choose an output folder when you start a download.
+
+The link always points to the latest build of `main` and updates after a new build is published on GitHub. The executable is not code-signed, so Windows may show its usual warning for apps downloaded from the internet.
+
+## Run from source
+
+Install Python 3.10 or newer, download the repository with **Code → Download ZIP**, extract it, and double-click **`dev-run.bat`**. It creates an isolated environment and installs dependencies on first launch.
+
+Or run manually:
+
+```powershell
+py -m pip install -r requirements.txt
+py main.py
+```
+
+Downloads must comply with the terms of service of the relevant platforms and applicable copyright law.

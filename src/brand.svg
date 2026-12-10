@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="88" y1="64" x2="424" y2="458" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F17464"/>
+      <stop offset="1" stop-color="#DB4C43"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="122" y1="86" x2="391" y2="302" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9F1"/>
+      <stop offset="1" stop-color="#F2E8DC"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="142" fill="#171C1E"/>
+  <rect x="88" y="74" width="336" height="246" rx="52" fill="url(#tile)"/>
+  <path d="M222 139.5C222 132.6 229.6 128.4 235.5 131.9L321.4 183.4C327.1 186.8 327.1 195.1 321.4 198.6L235.5 250.1C229.6 253.6 222 249.4 222 242.5V139.5Z" fill="url(#screen)"/>
+  <g fill="#F4EEE5">
+    <rect x="112" y="390" width="22" height="34" rx="11"/>
+    <rect x="153" y="362" width="22" height="90" rx="11"/>
+    <rect x="194" y="380" width="22" height="54" rx="11"/>
+    <rect x="235" y="344" width="22" height="126" rx="11" fill="#F28A72"/>
+    <rect x="276" y="374" width="22" height="66" rx="11"/>
+    <rect x="317" y="356" width="22" height="102" rx="11"/>
+    <rect x="358" y="388" width="22" height="38" rx="11"/>
+  </g>
+</svg>

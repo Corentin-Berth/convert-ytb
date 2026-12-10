@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title YouTube Downloader Pro - lancement
+title Convertisseur YouTube - lancement
 
 set "PYTHON="
 if defined APP_PYTHON if exist "%APP_PYTHON%" set PYTHON="%APP_PYTHON%"
@@ -24,7 +24,7 @@ if not defined PYTHON (
 if not defined PYTHON (
     echo Python 3.10 ou plus recent est requis pour lancer les sources.
     echo Vous pouvez installer Python depuis https://www.python.org/downloads/windows/
-    echo ou telecharger l'executable autonome depuis l'onglet Releases du depot GitHub.
+    echo ou telecharger l'application autonome depuis la page Releases du depot GitHub.
     echo Pendant l'installation de Python, cochez "Add Python to PATH".
     pause
     exit /b 1

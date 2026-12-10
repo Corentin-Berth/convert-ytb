@@ -1,4 +1,4 @@
-"""YouTube Downloader Pro — interface de téléchargement MP3 / MP4."""
+"""Convertisseur YouTube — téléchargements audio et vidéo."""
 
 import json
 import importlib.util
@@ -27,51 +27,55 @@ import yt_dlp
 from PIL import Image
 
 
-APP_TITLE = "YouTube Downloader Pro"
+APP_TITLE = "Convertisseur YouTube"
 BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA_DIR = Path(os.getenv("APPDATA", Path.home())) / "YouTubeDownloaderPro"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 HISTORY_FILE = DATA_DIR / "history.json"
-ACCENT = "#8b5cf6"
-ACCENT_HOVER = "#7445df"
+# A small, warm coral accent keeps the app recognisable without turning every
+# surface into a saturated brand colour.
 THEMES = {
-    "Dark": {"window": "#0b0f16", "card": "#131a24", "surface": "#1b2432", "input": "#0f151e",
-             "border": "#2a3545", "text": "#f4f6fb", "muted": "#a1adbd", "accent": "#8d71ff",
-             "accent_hover": "#7656ee", "soft": "#273142", "soft_hover": "#344154", "accent_text": "#c9bdff",
-             "track": "#273142", "danger": "#573341", "danger_hover": "#714052"},
-    "Light": {"window": "#f1f4f9", "card": "#ffffff", "surface": "#f6f8fc", "input": "#ffffff",
-              "border": "#dce3ed", "text": "#172033", "muted": "#65738a", "accent": "#6750d8",
-              "accent_hover": "#5540bf", "soft": "#e9edf5", "soft_hover": "#dce3ef", "accent_text": "#5945c8",
-              "track": "#dce3ed", "danger": "#f9e9ee", "danger_hover": "#f2d6e0"},
+    "Dark": {"window": "#111416", "card": "#191e20", "surface": "#22292b", "input": "#14191a",
+             "border": "#30393a", "text": "#f4f2ee", "muted": "#a2aaa7", "accent": "#f06a5e",
+             "accent_hover": "#dc584d", "soft": "#293133", "soft_hover": "#354143", "accent_text": "#ffaaa1",
+             "track": "#30393a", "danger": "#4b3032", "danger_hover": "#634043"},
+    "Light": {"window": "#f3f1ed", "card": "#fffefa", "surface": "#f7f5f0", "input": "#fffefa",
+              "border": "#e5e0d8", "text": "#242827", "muted": "#717975", "accent": "#df554b",
+              "accent_hover": "#c9473e", "soft": "#efede7", "soft_hover": "#e5e1d8", "accent_text": "#bd4840",
+              "track": "#e5e0d8", "danger": "#fae9e7", "danger_hover": "#f2d8d5"},
 }
 active_palette = THEMES["Dark"]
 theme_targets = []
 
 LANGUAGES = {
     "fr": {
-        "subtitle": "Vos vidéos préférées, prêtes à écouter.", "url": "Collez ici un lien YouTube",
-        "source": "LIEN DE LA VIDÉO OU DE LA PLAYLIST", "format": "FORMAT DE SORTIE",
-        "paste": "Coller", "options": "PERSONNALISEZ VOTRE FICHIER", "audio": "Qualité audio",
-        "video": "Qualité vidéo", "batch_format": "Format pour la liste", "playlist": "Télécharger toute la playlist",
+        "app_name": "Convertisseur YouTube",
+        "subtitle": "Du lien au fichier, en quelques clics.", "url": "https://www.youtube.com/watch?v=…",
+        "brand": "YOUTUBE  ·  AUDIO & VIDÉO", "source": "COLLE TON LIEN", "format": "CHOISIS LE FORMAT",
+        "mp3_hint": "MP3 · audio uniquement", "mp4_hint": "MP4 · vidéo et audio",
+        "paste": "Coller", "options": "RÈGLE LA QUALITÉ", "audio": "Qualité audio",
+        "video": "Qualité vidéo", "batch_format": "Format pour la liste", "playlist": "Télécharger la playlist entière",
         "raw": "Conserver aussi le fichier source", "mp3": "MP3", "mp4": "MP4",
-        "start": "Commencer le téléchargement", "batch": "Liste de liens (.txt)", "folder": "Dossier",
-        "progress": "PRÊT À TÉLÉCHARGER", "log": "ACTIVITÉ RÉCENTE", "history": "Historique",
-        "clear": "Vider", "success": "Téléchargement terminé", "success_info": "Le fichier est prêt dans le dossier choisi.",
-        "error_url": "Collez un lien valide avant de lancer le téléchargement.", "error_batch": "Le fichier ne contient aucun lien exploitable.",
-        "error": "Le téléchargement a échoué", "choose_folder": "Choisir le dossier de destination",
-        "choose_batch": "Choisir un fichier texte avec un lien par ligne", "done": "Terminé",
+        "start": "Télécharger", "batch": "Liste de liens (.txt)", "folder": "Dossier",
+        "progress": "EN ATTENTE DU LIEN", "log": "DERNIÈRE ACTIVITÉ", "history": "Historique",
+        "clear": "Vider", "success": "Téléchargement terminé", "success_info": "Ton fichier est prêt dans le dossier choisi.",
+        "error_url": "Colle un lien YouTube valide pour commencer.", "error_batch": "Le fichier ne contient aucun lien exploitable.",
+        "error": "Le téléchargement a échoué", "choose_folder": "Choisis le dossier de destination",
+        "choose_batch": "Choisis un fichier texte avec un lien par ligne", "done": "Terminé",
         "downloading": "Téléchargement", "converting": "Conversion en cours…", "preparing": "Préparation…",
         "batch_done": "Téléchargements terminés", "empty_history": "Aucun téléchargement pour le moment.",
         "open": "Ouvrir le fichier", "theme_dark": "Sombre", "theme_light": "Clair",
         "bad_link": "Lien ignoré", "history_cleared": "Historique vidé.", "paste_error": "Impossible de lire le presse-papiers."
     },
     "en": {
-        "subtitle": "Your favorite videos, ready to listen.", "url": "Paste a YouTube link here",
-        "source": "VIDEO OR PLAYLIST LINK", "format": "OUTPUT FORMAT",
-        "paste": "Paste", "options": "MAKE IT YOURS", "audio": "Audio quality",
+        "app_name": "YouTube Converter",
+        "subtitle": "From link to file, in a few clicks.", "url": "https://www.youtube.com/watch?v=…",
+        "brand": "YOUTUBE  ·  AUDIO & VIDEO", "source": "PASTE YOUR LINK", "format": "CHOOSE A FORMAT",
+        "mp3_hint": "MP3 · audio only", "mp4_hint": "MP4 · video and audio",
+        "paste": "Paste", "options": "SET THE QUALITY", "audio": "Audio quality",
         "video": "Video quality", "batch_format": "Batch format", "playlist": "Download the full playlist", "raw": "Keep the source file too",
-        "mp3": "MP3", "mp4": "MP4", "start": "Start download", "batch": "Link list (.txt)", "folder": "Folder",
-        "progress": "READY TO DOWNLOAD", "log": "RECENT ACTIVITY", "history": "History", "clear": "Clear",
+        "mp3": "MP3", "mp4": "MP4", "start": "Download", "batch": "Link list (.txt)", "folder": "Folder",
+        "progress": "WAITING FOR A LINK", "log": "LATEST ACTIVITY", "history": "History", "clear": "Clear",
         "success": "Download complete", "success_info": "Your file is ready in the selected folder.",
         "error_url": "Paste a valid link before starting the download.", "error_batch": "The file contains no usable links.",
         "error": "Download failed", "choose_folder": "Choose destination folder", "choose_batch": "Choose a text file with one link per line",
@@ -126,7 +130,10 @@ def load_image(name, size):
     try:
         path = asset(name)
         if path.exists():
-            return ctk.CTkImage(light_image=Image.open(path), dark_image=Image.open(path), size=size)
+            dark_path = path.with_name(f"{path.stem}_dark{path.suffix}")
+            light_image = Image.open(path)
+            dark_image = Image.open(dark_path) if dark_path.exists() else light_image
+            return ctk.CTkImage(light_image=light_image, dark_image=dark_image, size=size)
     except Exception:
         pass
     return None
@@ -380,6 +387,17 @@ def set_download_mode(value):
     batch_mode.set(value.lower())
     mode_name = "MP3" if value == "MP3" else "MP4"
     start_button.configure(text=f"{tr('start')}  ·  {mode_name}")
+    format_hint.configure(text=tr("mp3_hint" if mode_name == "MP3" else "mp4_hint"))
+    if mode_name == "MP3":
+        audio_label.grid()
+        audio_menu.grid()
+        video_label.grid_remove()
+        video_menu.grid_remove()
+    else:
+        audio_label.grid_remove()
+        audio_menu.grid_remove()
+        video_label.grid()
+        video_menu.grid()
 
 
 def start_selected_download():
@@ -389,12 +407,16 @@ def start_selected_download():
 def change_language(lang):
     global current_lang
     current_lang = lang
+    root.title(tr("app_name"))
+    app_heading.configure(text=tr("app_name"))
+    brand.configure(text=tr("brand"))
     subtitle.configure(text=tr("subtitle"))
     url_entry.configure(placeholder_text=tr("url"))
     source_title.configure(text=tr("source"))
     paste_button.configure(text=tr("paste"))
     options_title.configure(text=tr("options"))
     format_title.configure(text=tr("format"))
+    format_hint.configure(text=tr("mp3_hint" if download_mode.get() == "MP3" else "mp4_hint"))
     audio_label.configure(text=tr("audio"))
     video_label.configure(text=tr("video"))
     playlist_check.configure(text=tr("playlist"))
@@ -463,8 +485,8 @@ ctk.set_default_color_theme("blue")
 ctk.set_appearance_mode("Dark")
 root = ctk.CTk()
 root.title(APP_TITLE)
-root.geometry("980x790")
-root.minsize(840, 700)
+root.geometry("1000x800")
+root.minsize(860, 720)
 root.configure(fg_color=active_palette["window"])
 try:
     root.iconbitmap(str(BASE_DIR / "icon.ico"))
@@ -472,18 +494,18 @@ except Exception:
     pass
 
 outer = ctk.CTkFrame(root, fg_color="transparent")
-outer.pack(fill="both", expand=True, padx=34, pady=28)
+outer.pack(fill="both", expand=True, padx=40, pady=32)
 header = ctk.CTkFrame(outer, fg_color="transparent")
-header.pack(fill="x", pady=(0, 24))
-logo = load_image("app_logo.png", (58, 58))
+header.pack(fill="x", pady=(0, 28))
+logo = load_image("app_logo.png", (54, 54))
 if logo:
     ctk.CTkLabel(header, image=logo, text="").pack(side="left", padx=(0, 15))
 heading = ctk.CTkFrame(header, fg_color="transparent")
 heading.pack(side="left", anchor="w")
-brand = ctk.CTkLabel(heading, text="AUDIO  ·  VIDÉO", font=("Segoe UI", 10, "bold"))
+brand = ctk.CTkLabel(heading, text=tr("brand"), font=("Segoe UI", 10, "bold"))
 brand.pack(anchor="w")
 themed(brand, text_color="accent_text")
-app_heading = ctk.CTkLabel(heading, text=APP_TITLE, font=("Segoe UI", 25, "bold"))
+app_heading = ctk.CTkLabel(heading, text=tr("app_name"), font=("Segoe UI", 27, "bold"))
 app_heading.pack(anchor="w", pady=(1, 0))
 themed(app_heading, text_color="text")
 subtitle = ctk.CTkLabel(heading, text=tr("subtitle"), font=("Segoe UI", 12))
@@ -507,46 +529,49 @@ history_button = ctk.CTkButton(header_controls, text=tr("history"), image=histor
 themed(history_button, fg_color="surface", hover_color="soft_hover", text_color="text")
 history_button.pack(side="left")
 
-card = ctk.CTkFrame(outer, corner_radius=24, fg_color=active_palette["card"], border_width=1, border_color=active_palette["border"])
+card = ctk.CTkFrame(outer, corner_radius=20, fg_color=active_palette["card"], border_width=1, border_color=active_palette["border"])
 themed(card, fg_color="card", border_color="border")
 card.pack(fill="both", expand=True)
 card_inner = ctk.CTkFrame(card, fg_color="transparent")
-card_inner.pack(fill="both", expand=True, padx=30, pady=27)
+card_inner.pack(fill="both", expand=True, padx=34, pady=30)
 
 source_title = ctk.CTkLabel(card_inner, text=tr("source"), font=("Segoe UI", 10, "bold"))
 source_title.pack(anchor="w", pady=(0, 10))
 themed(source_title, text_color="accent_text")
 url_row = ctk.CTkFrame(card_inner, fg_color="transparent")
 url_row.pack(fill="x")
-url_entry = ctk.CTkEntry(url_row, height=52, corner_radius=13, border_width=1,
+url_entry = ctk.CTkEntry(url_row, height=56, corner_radius=12, border_width=1,
                          border_color=active_palette["border"], fg_color=active_palette["input"],
                          text_color=active_palette["text"], placeholder_text=tr("url"), font=("Segoe UI", 13))
 themed(url_entry, border_color="border", fg_color="input", text_color="text", placeholder_text_color="muted")
 url_entry.pack(side="left", fill="x", expand=True, padx=(0, 10))
 paste_icon = load_image("paste.png", (18, 18))
-paste_button = ctk.CTkButton(url_row, text=tr("paste"), image=paste_icon, compound="left", width=106, height=52,
-                             corner_radius=13, command=paste_url, fg_color=active_palette["soft"], hover_color=active_palette["soft_hover"])
+paste_button = ctk.CTkButton(url_row, text=tr("paste"), image=paste_icon, compound="left", width=106, height=56,
+                             corner_radius=12, command=paste_url, fg_color=active_palette["soft"], hover_color=active_palette["soft_hover"])
 themed(paste_button, fg_color="soft", hover_color="soft_hover", text_color="text")
 paste_button.pack(side="right")
 
 format_title = ctk.CTkLabel(card_inner, text=tr("format"), font=("Segoe UI", 10, "bold"))
-format_title.pack(anchor="w", pady=(25, 10))
+format_title.pack(anchor="w", pady=(26, 11))
 themed(format_title, text_color="accent_text")
 download_mode = ctk.StringVar(value="MP3")
 batch_mode = ctk.StringVar(value="mp3")
 format_selector = ctk.CTkSegmentedButton(card_inner, values=[tr("mp3"), tr("mp4")], variable=download_mode,
-                                         command=set_download_mode, height=43, corner_radius=12,
+                                         command=set_download_mode, height=46, corner_radius=11,
                                          selected_color=active_palette["accent"], selected_hover_color=active_palette["accent_hover"],
                                          unselected_color=active_palette["surface"], unselected_hover_color=active_palette["soft_hover"],
                                          text_color=active_palette["muted"])
 themed(format_selector, selected_color="accent", selected_hover_color="accent_hover", unselected_color="surface",
        unselected_hover_color="soft_hover", text_color="text")
 format_selector.pack(anchor="w", fill="x")
+format_hint = ctk.CTkLabel(card_inner, text=tr("mp3_hint"), font=("Segoe UI", 11))
+themed(format_hint, text_color="muted")
+format_hint.pack(anchor="w", pady=(7, 0))
 
 options_title = ctk.CTkLabel(card_inner, text=tr("options"), font=("Segoe UI", 10, "bold"))
-options_title.pack(anchor="w", pady=(24, 10))
+options_title.pack(anchor="w", pady=(18, 11))
 themed(options_title, text_color="accent_text")
-options = ctk.CTkFrame(card_inner, corner_radius=16, fg_color=active_palette["surface"])
+options = ctk.CTkFrame(card_inner, corner_radius=14, fg_color=active_palette["surface"])
 themed(options, fg_color="surface")
 options.pack(fill="x")
 audio_quality = ctk.StringVar(value="192 kbps")
@@ -558,12 +583,18 @@ quality_row.pack(fill="x", padx=18, pady=(16, 9))
 audio_label = ctk.CTkLabel(quality_row, text=tr("audio"), font=("Segoe UI", 12))
 themed(audio_label, text_color="text")
 audio_label.grid(row=0, column=0, sticky="w", padx=(0, 10))
-audio_menu = ctk.CTkOptionMenu(quality_row, variable=audio_quality, values=["128 kbps", "192 kbps", "256 kbps", "320 kbps"], width=135, height=35)
+audio_menu = ctk.CTkOptionMenu(quality_row, variable=audio_quality, values=["128 kbps", "192 kbps", "256 kbps", "320 kbps"], width=135, height=35,
+                               fg_color=active_palette["soft"], button_color=active_palette["soft_hover"],
+                               button_hover_color=active_palette["border"], text_color=active_palette["text"])
+themed(audio_menu, fg_color="soft", button_color="soft_hover", button_hover_color="border", text_color="text")
 audio_menu.grid(row=0, column=1, sticky="w", padx=(0, 28))
 video_label = ctk.CTkLabel(quality_row, text=tr("video"), font=("Segoe UI", 12))
 themed(video_label, text_color="text")
 video_label.grid(row=0, column=2, sticky="w", padx=(0, 10))
-video_menu = ctk.CTkOptionMenu(quality_row, variable=video_quality, values=["360p", "480p", "720p", "1080p", "1440p", "2160p"], width=115, height=35)
+video_menu = ctk.CTkOptionMenu(quality_row, variable=video_quality, values=["360p", "480p", "720p", "1080p", "1440p", "2160p"], width=115, height=35,
+                              fg_color=active_palette["soft"], button_color=active_palette["soft_hover"],
+                              button_hover_color=active_palette["border"], text_color=active_palette["text"])
+themed(video_menu, fg_color="soft", button_color="soft_hover", button_hover_color="border", text_color="text")
 video_menu.grid(row=0, column=3, sticky="w")
 quality_row.grid_columnconfigure(4, weight=1)
 playlist_check = ctk.CTkCheckBox(options, text=tr("playlist"), variable=playlist_var, font=("Segoe UI", 12),
@@ -579,7 +610,7 @@ action_row = ctk.CTkFrame(card_inner, fg_color="transparent")
 action_row.pack(fill="x", pady=(22, 0))
 download_icon = load_image("download.png", (20, 20))
 start_button = ctk.CTkButton(action_row, text=f"{tr('start')}  ·  MP3", image=download_icon, compound="left",
-                             height=54, corner_radius=14, font=("Segoe UI", 14, "bold"), command=start_selected_download,
+                             height=56, corner_radius=12, font=("Segoe UI", 14, "bold"), command=start_selected_download,
                              fg_color=active_palette["accent"], hover_color=active_palette["accent_hover"])
 themed(start_button, fg_color="accent", hover_color="accent_hover", text_color="#ffffff")
 start_button.pack(fill="x")
@@ -622,4 +653,5 @@ themed(log_box, fg_color="input", border_color="border", text_color="muted")
 log_box.pack(fill="both", expand=True)
 log_box.configure(state="disabled")
 apply_theme("Dark")
+set_download_mode(download_mode.get())
 root.mainloop()
